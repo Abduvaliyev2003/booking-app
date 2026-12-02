@@ -14,6 +14,8 @@ cp .env.example .env
 
 For local screens without a running backend, set `VITE_USE_MOCK=true` in `.env` and open `http://localhost:5173/?startapp=demo`. The mock uses sample clinic data and an in-memory booking list. To use the API, set `VITE_USE_MOCK=false` and `VITE_API_URL` to the backend origin (for example `http://localhost:8000`). The backend must allow the frontend origin in its `FRONTEND_ORIGIN` CORS setting.
 
+The mock profile has the `owner` role, so `/admin` and the firm panel can be previewed without backend access. Set `VITE_BOT_USERNAME` to the bot username (without `@`) for the **Tarifni oshirish** deep link.
+
 Run the development server:
 
 ```bash
@@ -33,6 +35,7 @@ Vite writes static files to `dist/`. Deploy that directory to any static host. C
 
 - `VITE_API_URL`: HTTPS origin of the FastAPI backend, without a trailing slash.
 - `VITE_USE_MOCK`: `false` for production.
+- `VITE_BOT_USERNAME`: bot username without `@`, used for the plan upgrade deep link.
 
 ### Vercel
 
@@ -66,3 +69,7 @@ Run `npm ci && npm run build` in CI or on the build host, then serve the content
 - `GET /api/me`, `PATCH /api/me`
 
 All API errors use `{ "error": { "code": "...", "message": "..." } }`. Times are rendered from the API’s ISO 8601 wall-clock fields and offset; the device timezone is not used to reinterpret booking times.
+
+## Firm panel
+
+The panel appears for accounts whose `GET /api/me` response has role `owner` or `admin`. Open **Panel** in the customer header or go to `/admin`. The bottom tabs provide Today, Reports, Customers, and Settings; Settings links to Services, Staff, Schedule, and Plan. Admin endpoints use the same Telegram `initData` and business slug headers as the customer API. A `403 forbidden` returns the user to customer mode, and `limit_reached` links to the plan screen. Plan upgrades open the Telegram bot using `VITE_BOT_USERNAME`; invoice checkout stays in the bot.

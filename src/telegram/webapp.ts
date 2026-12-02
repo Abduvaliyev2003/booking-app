@@ -58,3 +58,17 @@ export function requestContactConsent(): Promise<boolean> {
     });
   });
 }
+
+export function confirmAction(message: string): Promise<boolean> {
+  const webApp = telegram();
+  if (!webApp?.showConfirm) return Promise.resolve(window.confirm(message));
+  return new Promise((resolve) => webApp.showConfirm?.(message, resolve));
+}
+
+export function openBillingChat(): void {
+  const username = import.meta.env.VITE_BOT_USERNAME?.replace(/^@/, '') || 'your_bot';
+  const url = `https://t.me/${username}?start=billing`;
+  const webApp = telegram();
+  if (webApp?.openTelegramLink) webApp.openTelegramLink(url);
+  else window.open(url, '_blank', 'noopener,noreferrer');
+}

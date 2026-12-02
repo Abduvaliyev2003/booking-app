@@ -17,6 +17,15 @@ import { ConfirmPage } from './pages/Confirm';
 import { SuccessPage } from './pages/Success';
 import { MyBookingsPage } from './pages/MyBookings';
 import { ApiError } from './api/client';
+import { AdminShell, AdminGuard } from './pages/admin/AdminShell';
+import { AdminTodayPage } from './pages/admin/Today';
+import { AdminServicesPage } from './pages/admin/Services';
+import { AdminStaffPage } from './pages/admin/Staff';
+import { AdminSchedulePage } from './pages/admin/Schedule';
+import { AdminCustomersPage } from './pages/admin/Customers';
+import { AdminStatsPage } from './pages/admin/Stats';
+import { AdminBillingPage } from './pages/admin/Billing';
+import { AdminSettingsPage } from './pages/admin/Settings';
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -40,6 +49,7 @@ function MiniApp() {
   const slug = getStartParam();
   const business = useBusiness(slug ?? '');
   const profile = useMe(slug ?? '');
+  const isAdmin = profile.data?.role === 'admin' || profile.data?.role === 'owner';
   useTelegramBackButton();
 
   useEffect(() => {
@@ -58,7 +68,7 @@ function MiniApp() {
   if (business.isError) return <div className="app-frame"><ErrorState error={business.error} onRetry={() => void business.refetch()} /></div>;
 
   return <Routes>
-    <Route element={<AppShell business={business.data} />}>
+    <Route element={<AppShell business={business.data} isAdmin={isAdmin} />}>
       <Route index element={<ServicesPage slug={slug} />} />
       <Route path="staff" element={<StaffPage slug={slug} />} />
       <Route path="date" element={<DatePage slug={slug} />} />
@@ -67,6 +77,19 @@ function MiniApp() {
       <Route path="success" element={<SuccessPage />} />
       <Route path="bookings" element={<MyBookingsPage slug={slug} />} />
       <Route path="*" element={<Navigate to="/" replace />} />
+    </Route>
+    <Route path="/admin" element={<AdminGuard role={profile.data?.role} pending={profile.isPending} error={profile.error} /> }>
+      <Route element={<AdminShell businessName={business.data.name} />}>
+        <Route index element={<AdminTodayPage slug={slug} />} />
+        <Route path="stats" element={<AdminStatsPage slug={slug} timezone={business.data.timezone} />} />
+        <Route path="customers" element={<AdminCustomersPage slug={slug} />} />
+        <Route path="settings" element={<AdminSettingsPage />} />
+        <Route path="services" element={<AdminServicesPage slug={slug} />} />
+        <Route path="staff" element={<AdminStaffPage slug={slug} />} />
+        <Route path="schedule" element={<AdminSchedulePage slug={slug} />} />
+        <Route path="billing" element={<AdminBillingPage slug={slug} />} />
+        <Route path="*" element={<Navigate to="/admin" replace />} />
+      </Route>
     </Route>
   </Routes>;
 }
