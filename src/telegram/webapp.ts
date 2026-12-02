@@ -28,6 +28,7 @@ export function applyTelegramTheme(): void {
   const theme = webApp?.themeParams;
   const scheme = webApp?.colorScheme ?? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
   root.dataset.theme = scheme;
+  if (webApp) root.dataset.telegram = 'true'; else delete root.dataset.telegram;
   root.style.colorScheme = scheme;
   root.style.setProperty('--tg-theme-bg-color', theme?.bg_color ?? (scheme === 'dark' ? '#15151b' : '#f7f7fb'));
   root.style.setProperty('--tg-theme-text-color', theme?.text_color ?? (scheme === 'dark' ? '#f6f5fb' : '#232235'));
@@ -41,20 +42,19 @@ export function applyTelegramTheme(): void {
   root.style.setProperty('--app-danger', theme?.destructive_text_color ?? '#d6425b');
 }
 
-export function hapticSelection(): void {
-  telegram()?.HapticFeedback?.selectionChanged();
-}
-
-export function hapticSuccess(): void {
-  telegram()?.HapticFeedback?.notificationOccurred('success');
-}
-
-export function hapticError(): void {
-  telegram()?.HapticFeedback?.notificationOccurred('error');
-}
-
 export function requestContactConsent(): Promise<boolean> {
   const webApp = telegram();
   if (!webApp?.requestContact) return Promise.resolve(false);
-  return new Promise((resolve) => webApp.requestContact?.(resolve));
+  return new Promise((resolve) => {
+    let settled = false;
+    const timer = window.setTimeout(() => {
+      if (!settled) { settled = true; resolve(false); }
+    }, 30_000);
+    webApp.requestContact?.((shared) => {
+      if (settled) return;
+      settled = true;
+      window.clearTimeout(timer);
+      resolve(shared);
+    });
+  });
 }

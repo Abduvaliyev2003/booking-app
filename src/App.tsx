@@ -7,7 +7,7 @@ import { ToastProvider } from './components/Toast';
 import { useBusiness, useMe } from './api/hooks';
 import { BookingProvider } from './store/booking';
 import { I18nProvider, useI18n } from './i18n';
-import { getStartParam, applyTelegramTheme } from './telegram/webapp';
+import { getStartParam, applyTelegramTheme, telegram } from './telegram/webapp';
 import { useTelegramBackButton } from './telegram/backButton';
 import { ServicesPage } from './pages/Services';
 import { StaffPage } from './pages/Staff';
@@ -16,10 +16,15 @@ import { TimePage } from './pages/Time';
 import { ConfirmPage } from './pages/Confirm';
 import { SuccessPage } from './pages/Success';
 import { MyBookingsPage } from './pages/MyBookings';
+import { ApiError } from './api/client';
 
 const queryClient = new QueryClient({
   defaultOptions: {
-    queries: { staleTime: 20_000, refetchOnWindowFocus: false, retry: 1 },
+    queries: {
+      staleTime: 20_000,
+      refetchOnWindowFocus: false,
+      retry: (failureCount, error) => error instanceof ApiError ? error.status === 0 && failureCount < 1 : failureCount < 1,
+    },
     mutations: { retry: 0 },
   },
 });
@@ -37,7 +42,13 @@ function MiniApp() {
   const profile = useMe(slug ?? '');
   useTelegramBackButton();
 
-  useEffect(() => { applyTelegramTheme(); }, []);
+  useEffect(() => {
+    applyTelegramTheme();
+    const webApp = telegram();
+    if (!webApp) return;
+    webApp.onEvent('themeChanged', applyTelegramTheme);
+    return () => webApp.offEvent('themeChanged', applyTelegramTheme);
+  }, []);
   useEffect(() => {
     if (profile.data?.language === 'uz' || profile.data?.language === 'ru') setLanguage(profile.data.language);
   }, [profile.data?.language, setLanguage]);

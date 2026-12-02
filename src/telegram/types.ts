@@ -19,23 +19,23 @@ export interface TelegramUser {
 }
 
 export interface TelegramMainButton {
-  setText(text: string): TelegramMainButton;
-  show(): TelegramMainButton;
-  hide(): TelegramMainButton;
-  enable(): TelegramMainButton;
-  disable(): TelegramMainButton;
-  showProgress(leaveActive?: boolean): TelegramMainButton;
-  hideProgress(): TelegramMainButton;
-  onClick(callback: () => void): TelegramMainButton;
-  offClick(callback: () => void): TelegramMainButton;
-  setParams?(params: { text?: string; is_visible?: boolean; is_active?: boolean; is_progress_visible?: boolean }): TelegramMainButton;
+  setText(text: string): void;
+  show(): void;
+  hide(): void;
+  enable(): void;
+  disable(): void;
+  showProgress(leaveActive?: boolean): void;
+  hideProgress(): void;
+  onClick(callback: () => void): void;
+  offClick(callback: () => void): void;
+  setParams?(params: { text?: string; is_visible?: boolean; is_active?: boolean; is_progress_visible?: boolean }): void;
 }
 
 export interface TelegramBackButton {
-  show(): TelegramBackButton;
-  hide(): TelegramBackButton;
-  onClick(callback: () => void): TelegramBackButton;
-  offClick(callback: () => void): TelegramBackButton;
+  show(): void;
+  hide(): void;
+  onClick(callback: () => void): void;
+  offClick(callback: () => void): void;
 }
 
 export interface TelegramWebApp {
@@ -47,6 +47,8 @@ export interface TelegramWebApp {
   BackButton: TelegramBackButton;
   ready(): void;
   expand(): void;
+  onEvent(eventType: string, callback: () => void): void;
+  offEvent(eventType: string, callback: () => void): void;
   requestContact?(callback: (shared: boolean) => void): void;
   HapticFeedback?: {
     impactOccurred(style: 'light' | 'medium' | 'heavy' | 'rigid' | 'soft'): void;

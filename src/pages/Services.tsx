@@ -6,7 +6,7 @@ import { EmptyState, ErrorState, SkeletonList } from '../components/States';
 import { useI18n } from '../i18n';
 import type { Service } from '../api/types';
 import { useBookingSelection } from '../store/booking';
-import { hapticSelection } from '../telegram/webapp';
+import { hapticSelection } from '../telegram/haptics';
 import { formatPrice } from '../utils/format';
 
 export function ServicesPage({ slug }: { slug: string }) {

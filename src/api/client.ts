@@ -22,15 +22,14 @@ export class ApiError extends Error {
 
 async function request<T>(slug: string, path: string, init: RequestInit = {}): Promise<T> {
   let response: Response;
+  const headers = new Headers(init.headers);
+  headers.set('Authorization', `tma ${getInitData()}`);
+  headers.set('X-Business-Slug', slug);
+  if (init.body) headers.set('Content-Type', 'application/json');
   try {
     response = await fetch(`${API_URL}${path}`, {
       ...init,
-      headers: {
-        Authorization: `tma ${getInitData()}`,
-        'X-Business-Slug': slug,
-        ...(init.body ? { 'Content-Type': 'application/json' } : {}),
-        ...init.headers,
-      },
+      headers,
     });
   } catch {
     throw new ApiError('network_error', 'network_error', 0);
@@ -105,7 +104,7 @@ export const api = {
       if (staffId !== null) params.set('staff_id', String(staffId));
       return request(slug, `/api/available-dates?${params}`);
     }
-    const dates = Array.from({ length: 14 }, (_, index) => localDateKey(addLocalDays(new Date(), index)));
+    const dates = Array.from({ length: 14 }, (_, index) => localDateKey(addLocalDays(new Date(), index + 1)));
     return mockDelay({ dates });
   },
   async slots(slug: string, serviceId: number, staffId: number | null, date: string): Promise<SlotsResponse> {

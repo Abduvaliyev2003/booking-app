@@ -3,14 +3,15 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
 import { api, ApiError, isMockMode } from '../api/client';
-import { queryKeys, useCreateBooking, useMe, useStaff } from '../api/hooks';
+import { queryKeys, useBusiness, useCreateBooking, useMe, useStaff } from '../api/hooks';
 import { ActionFooter } from '../components/ActionFooter';
 import { PageHeading } from '../components/PageHeading';
 import { ErrorState, SkeletonList } from '../components/States';
 import { useToast } from '../components/Toast';
 import { useI18n } from '../i18n';
 import { useBookingSelection } from '../store/booking';
-import { hapticSuccess, requestContactConsent } from '../telegram/webapp';
+import { hapticSuccess } from '../telegram/haptics';
+import { requestContactConsent } from '../telegram/webapp';
 import { formatFullDateTime } from '../utils/date';
 import { formatPrice } from '../utils/format';
 
@@ -23,6 +24,7 @@ export function ConfirmPage({ slug }: { slug: string }) {
   const { showToast } = useToast();
   const selection = useBookingSelection();
   const profile = useMe(slug);
+  const business = useBusiness(slug);
   const staffQuery = useStaff(slug, selection.service?.id ?? 0);
   const createBooking = useCreateBooking(slug);
   const [contactLoading, setContactLoading] = useState(false);
@@ -31,12 +33,19 @@ export function ConfirmPage({ slug }: { slug: string }) {
   if (!selection.service || !selection.date || !selection.slot || selection.staffId === null) {
     return <ErrorState onRetry={() => navigate('/')} />;
   }
-  if (profile.isPending) return <><PageHeading title={t('confirmTitle')} subtitle={t('confirmSubtitle')} /><SkeletonList count={2} /></>;
+  const selectedService = selection.service;
+  const selectedDate = selection.date;
+  const selectedSlot = selection.slot;
+  const selectedStaffId = selection.staffId;
+  if (profile.isPending || staffQuery.isPending || business.isPending) return <><PageHeading title={t('confirmTitle')} subtitle={t('confirmSubtitle')} /><SkeletonList count={2} /></>;
   if (profile.isError) return <ErrorState error={profile.error} onRetry={() => void profile.refetch()} />;
+  if (staffQuery.isError) return <ErrorState error={staffQuery.error} onRetry={() => void staffQuery.refetch()} />;
+  if (business.isError) return <ErrorState error={business.error} onRetry={() => void business.refetch()} />;
+  if (!profile.data || !staffQuery.data || !business.data) return <><PageHeading title={t('confirmTitle')} subtitle={t('confirmSubtitle')} /><SkeletonList count={2} /></>;
 
   const customer = profile.data;
-  const body = { service_id: selection.service.id, staff_id: selection.staffId, start: selection.slot };
-  const staffName = staffQuery.data?.find((staff) => staff.id === selection.staffId)?.name ?? t('anyStaff');
+  const body = { service_id: selectedService.id, staff_id: selectedStaffId, start: selectedSlot };
+  const staffName = staffQuery.data.find((staff) => staff.id === selectedStaffId)?.name ?? t('anyStaff');
 
   async function getPhoneFromBot(): Promise<boolean> {
     setContactError(null);
@@ -81,8 +90,9 @@ export function ConfirmPage({ slug }: { slug: string }) {
       navigate('/success', { replace: true });
     } catch (error) {
       if (error instanceof ApiError && error.code === 'slot_taken') {
-        await queryClient.invalidateQueries({ queryKey: queryKeys.slots(slug, selection.service.id, selection.staffId, selection.date) });
+        await queryClient.invalidateQueries({ queryKey: queryKeys.slots(slug, selectedService.id, selectedStaffId, selectedDate) });
         showToast(t('slotTaken'));
+        selection.setSlot(null);
         navigate('/time');
         return;
       }
@@ -94,17 +104,17 @@ export function ConfirmPage({ slug }: { slug: string }) {
     <PageHeading title={t('confirmTitle')} subtitle={t('confirmSubtitle')} />
     <section className="summary-card">
       <div className="summary-topline"><span className="summary-badge"><Check size={13} />{t('status_confirmed')}</span><ShieldCheck size={19} /></div>
-      <div className="summary-service"><span className="summary-service-icon">✦</span><div><strong>{selection.service.name}</strong><small>{selection.service.duration_min} {t('minutes')}</small></div></div>
+      <div className="summary-service"><span className="summary-service-icon">✦</span><div><strong>{selectedService.name}</strong><small>{selectedService.duration_min} {t('minutes')}</small></div></div>
       <div className="summary-divider" />
       <SummaryLine label={t('specialist')} value={staffName} />
-      <SummaryLine label={t('dateTime')} value={formatFullDateTime(selection.slot, language)} />
-      <SummaryLine label={t('price')} value={formatPrice(selection.service.price, language)} strong />
+      <SummaryLine label={t('dateTime')} value={formatFullDateTime(selectedSlot, language)} />
+      <SummaryLine label={t('price')} value={formatPrice(selectedService.price, language)} strong />
     </section>
     {customer.phone ? <div className="profile-confirmed"><span className="profile-check"><Check size={14} /></span><span><strong>{customer.name}</strong><small>{customer.phone}</small></span></div> : <section className="phone-card">
       <span className="phone-icon"><AlertCircle size={19} /></span><div><strong>{t('phoneTitle')}</strong><p>{t('phoneDescription')}</p></div>
       {contactError && <p className="inline-error">{contactError}</p>}
     </section>}
-    <p className="address-hint"><MapPin size={14} />{formatFullDateTime(selection.slot, language)}</p>
+    {business.data.address && <p className="address-hint"><MapPin size={14} />{business.data.address}</p>}
     <ActionFooter text={customer.phone ? t('confirmBooking') : t('sharePhone')} onClick={confirm} loading={createBooking.isPending || contactLoading} disabled={profile.isFetching} note={contactLoading ? t('phoneWaiting') : undefined} />
   </>;
 }

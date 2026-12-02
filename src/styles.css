@@ -36,7 +36,7 @@ button { color: inherit; font: inherit; -webkit-tap-highlight-color: transparent
 button:focus-visible, a:focus-visible { outline: 3px solid color-mix(in srgb, var(--app-accent) 40%, transparent); outline-offset: 3px; }
 a { color: inherit; text-decoration: none; }
 
-.app-frame { width: min(100%, 540px); min-height: 100vh; min-height: 100svh; margin: 0 auto; padding: 0 20px calc(40px + env(safe-area-inset-bottom)); position: relative; }
+.app-frame { width: min(100%, 540px); min-height: 100vh; min-height: 100svh; margin: 0 auto; padding: env(safe-area-inset-top) 20px calc(40px + env(safe-area-inset-bottom)); position: relative; }
 .topbar { height: 68px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .brand-mark { min-width: 0; display: flex; align-items: center; gap: 10px; }
 .brand-icon { width: 35px; height: 35px; border-radius: 13px; color: #fff; background: var(--app-accent); display: grid; place-items: center; box-shadow: 0 6px 14px color-mix(in srgb, var(--app-accent) 28%, transparent); }
@@ -45,7 +45,7 @@ a { color: inherit; text-decoration: none; }
 .bookings-link svg:first-child { color: var(--app-accent); }
 .bookings-chevron { opacity: .55; }
 .page-content { padding-top: 17px; padding-bottom: 28px; }
-.powered-by { margin: 10px 0 0; text-align: center; min-height: 18px; color: var(--tg-theme-hint-color); font-size: 11px; opacity: .7; }
+:root[data-telegram="true"] .page-content { padding-bottom: calc(92px + env(safe-area-inset-bottom)); }
 
 .page-heading { margin: 0 0 25px; }
 .page-heading h1 { margin: 18px 0 6px; font-size: clamp(27px, 7vw, 33px); line-height: 1.12; letter-spacing: -.045em; font-weight: 790; }
@@ -93,6 +93,8 @@ a { color: inherit; text-decoration: none; }
 .date-month-short { color: var(--tg-theme-hint-color); font-size: 9px; text-transform: capitalize; }
 .date-dot { width: 4px; height: 4px; position: absolute; bottom: 7px; border-radius: 50%; background: #53b89b; }
 .date-cell-active { color: #fff; border-color: var(--app-accent); background: var(--app-accent); box-shadow: 0 8px 17px color-mix(in srgb, var(--app-accent) 25%, transparent); }
+.date-cell-disabled { opacity: .36; cursor: not-allowed; }
+.date-cell-disabled .date-dot { opacity: 0; }
 .date-cell-active .date-weekday, .date-cell-active .date-month-short { color: rgba(255,255,255,.78); }
 .date-cell-active .date-dot { background: #fff; }
 .selected-day-note { min-height: 46px; display: flex; align-items: center; gap: 9px; margin: 7px 0 0; padding: 0 4px; color: var(--tg-theme-hint-color); font-size: 12px; text-transform: capitalize; }

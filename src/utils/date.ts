@@ -17,6 +17,18 @@ export function weekdayIndex(value: string): number {
   return new Date(Date.UTC(year, month - 1, day)).getUTCDay();
 }
 
+export function nextDateKeys(timeZone: string, count: number): string[] {
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    year: 'numeric', month: '2-digit', day: '2-digit', timeZone,
+  }).formatToParts(new Date());
+  const get = (type: string): number => Number(parts.find((part) => part.type === type)?.value);
+  const first = new Date(Date.UTC(get('year'), get('month') - 1, get('day')));
+  return Array.from({ length: count }, (_, index) => {
+    const day = new Date(first.getTime() + index * 86_400_000);
+    return `${day.getUTCFullYear()}-${String(day.getUTCMonth() + 1).padStart(2, '0')}-${String(day.getUTCDate()).padStart(2, '0')}`;
+  });
+}
+
 export function formatCalendarDate(value: string, language: string, options: Intl.DateTimeFormatOptions = {}): string {
   const [year, month, day] = dateOnlyParts(value);
   return new Intl.DateTimeFormat(language, { day: 'numeric', month: 'short', timeZone: 'UTC', ...options })

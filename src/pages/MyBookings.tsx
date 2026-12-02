@@ -9,7 +9,7 @@ import { EmptyState, ErrorState, SkeletonList } from '../components/States';
 import { useToast } from '../components/Toast';
 import { useI18n, type LocaleKey } from '../i18n';
 import type { MyBooking } from '../api/types';
-import { hapticSelection } from '../telegram/webapp';
+import { hapticSelection } from '../telegram/haptics';
 import { formatFullDateTime } from '../utils/date';
 import { formatPrice } from '../utils/format';
 
@@ -35,7 +35,7 @@ export function MyBookingsPage({ slug }: { slug: string }) {
 
   if (query.isPending) return <><PageHeading title={t('myBookings')} subtitle={t('successBody')} /><SkeletonList /></>;
   if (query.isError) return <ErrorState error={query.error} onRetry={() => void query.refetch()} />;
-  const bookings = [...query.data].sort((a, b) => a.start.localeCompare(b.start));
+  const bookings = [...query.data].sort((a, b) => Date.parse(a.start) - Date.parse(b.start));
   const upcoming = bookings.filter((item) => item.status === 'confirmed' || item.status === 'pending');
   const past = bookings.filter((item) => item.status !== 'confirmed' && item.status !== 'pending');
 
@@ -43,7 +43,7 @@ export function MyBookingsPage({ slug }: { slug: string }) {
     <PageHeading title={t('myBookings')} subtitle={t('successBody')} />
     {!bookings.length ? <EmptyState title={t('emptyBookings')} detail={t('emptyBookingsHint')} /> : <div className="booking-list">
       {upcoming.map((booking) => <BookingCard key={booking.id} booking={booking} language={language} onCancel={() => { hapticSelection(); setPendingCancel(booking); }} />)}
-      {past.length > 0 && <div className="past-bookings"><p className="section-eyebrow"><CalendarClock size={15} />{t('status_done')}</p>{past.map((booking) => <BookingCard key={booking.id} booking={booking} language={language} />)}</div>}
+      {past.length > 0 && <div className="past-bookings"><p className="section-eyebrow"><CalendarClock size={15} />{t('oldBookings')}</p>{past.map((booking) => <BookingCard key={booking.id} booking={booking} language={language} />)}</div>}
     </div>}
     <ActionFooter text={t('home')} onClick={() => navigate('/')} />
     {pendingCancel && <div className="modal-backdrop" role="presentation" onClick={() => setPendingCancel(null)}>

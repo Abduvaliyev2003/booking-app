@@ -40,11 +40,11 @@ Import the `booking-miniapp` repository, keep the detected Vite build command (`
 
 ### Netlify
 
-Create a site from the repository with build command `npm run build` and publish directory `dist`. Set the same environment variables in **Site configuration → Environment variables**, then deploy.
+Create a site from the repository with build command `npm run build` and publish directory `dist`. Set the same environment variables in **Site configuration → Environment variables**, then deploy. `public/_redirects` configures the SPA fallback.
 
 ### Cloudflare Pages
 
-Create a Pages project connected to the repository, use build command `npm run build`, and set the build output directory to `dist`. Add the production variables under **Settings → Environment variables** and deploy.
+Create a Pages project connected to the repository, use build command `npm run build`, and set the build output directory to `dist`. Add the production variables under **Settings → Environment variables** and deploy. Cloudflare Pages also reads `public/_redirects` from the built output.
 
 ### Own web server
 

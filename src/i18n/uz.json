@@ -73,6 +73,7 @@
   "status_done": "Bajarilgan",
   "status_no_show": "Kelmagan",
   "perVisit": "bir tashrif",
-  "offlineHint": "Internetga ulanishni kutyapmiz"
-  ,"dismiss": "Yopish"
+  "offlineHint": "Internetga ulanishni kutyapmiz",
+  "dismiss": "Yopish",
+  "oldBookings": "Oldingi navbatlar"
 }

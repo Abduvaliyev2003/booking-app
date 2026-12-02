@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import uz from './uz.json';
 import ru from './ru.json';
 import { getTelegramLanguage } from '../telegram/webapp';
@@ -14,6 +14,7 @@ const I18nContext = createContext<I18nContextValue | null>(null);
 
 export function I18nProvider({ children }: { children: ReactNode }) {
   const [language, setLanguage] = useState<Language>(getTelegramLanguage());
+  useEffect(() => { document.documentElement.lang = language; }, [language]);
   const t = useCallback<Translate>((key, values) => {
     let message = catalogs[language][key];
     if (values) {

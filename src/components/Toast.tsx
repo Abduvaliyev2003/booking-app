@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react';
 import { CheckCircle2, CircleAlert, X } from 'lucide-react';
-import { hapticError } from '../telegram/webapp';
+import { hapticError } from '../telegram/haptics';
 import { useI18n } from '../i18n';
 
 interface ToastData { id: number; message: string; tone: 'success' | 'error' }

@@ -20,7 +20,6 @@ export function AppShell({ business }: { business: Business }) {
         </Link>
       </header>
       <main className="page-content"><Outlet /></main>
-      <footer className="powered-by">{business.address && <span>{business.address}</span>}</footer>
     </div>
   );
 }

@@ -8,7 +8,7 @@ import { PageHeading } from '../components/PageHeading';
 import { EmptyState, ErrorState, SkeletonList } from '../components/States';
 import { useI18n } from '../i18n';
 import { useBookingSelection } from '../store/booking';
-import { hapticSelection } from '../telegram/webapp';
+import { hapticSelection } from '../telegram/haptics';
 
 export function StaffPage({ slug }: { slug: string }) {
   const { t } = useI18n();

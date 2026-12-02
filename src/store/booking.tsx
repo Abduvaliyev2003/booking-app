@@ -10,7 +10,7 @@ export interface BookingSelection {
   setService: (service: Service) => void;
   setStaff: (staffId: number | null) => void;
   setDate: (date: string) => void;
-  setSlot: (slot: string, staffId?: number) => void;
+  setSlot: (slot: string | null, staffId?: number) => void;
   setBookingId: (id: number) => void;
   reset: () => void;
 }
